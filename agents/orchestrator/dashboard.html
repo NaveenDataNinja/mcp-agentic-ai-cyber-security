@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cyber AI Monitoring Dashboard</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body{
+  background:#0b1220;
+  color:white;
+  font-family:Segoe UI, Arial;
+  margin:0;
+  padding:0;
+}
+
+.header{
+  background:#121b33;
+  padding:20px 40px;
+  border-bottom:2px solid #1f2b4d;
+}
+
+.header h1{
+  margin:0;
+  color:#66ccff;
+}
+
+.container{
+  padding:30px;
+}
+
+.card{
+  background:#121b33;
+  border:1px solid #1f2b4d;
+  border-radius:10px;
+  padding:20px;
+  margin-bottom:20px;
+  box-shadow:0 0 20px rgba(0,0,0,0.4);
+}
+
+.card h2{
+  color:#9ad1ff;
+  margin-top:0;
+}
+
+.badge{
+  padding:5px 10px;
+  border-radius:8px;
+}
+
+.low{background:#1b5e20;}
+.high{background:#7f0000;}
+
+.table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+.table th,.table td{
+  border-bottom:1px solid #1f2b4d;
+  padding:10px;
+}
+
+.footer{
+  text-align:center;
+  padding:20px;
+  color:#9aa7c2;
+}
+
+.refresh{
+  cursor:pointer;
+  color:#66ccff;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h1>🛡 Cyber AI Monitoring Dashboard</h1>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h2>📥 Latest Logs</h2>
+    <table class="table" id="logsTable"></table>
+  </div>
+
+  <div class="card">
+    <h2>🧠 Threat Analysis</h2>
+    <p>Risk Level: <span id="riskBadge" class="badge low">LOADING</span></p>
+    <p id="analysisText"></p>
+  </div>
+
+  <div class="card">
+    <h2>🚨 Alerts</h2>
+    <p id="alertText"></p>
+  </div>
+
+</div>
+
+<div class="footer">
+ ⟳ Auto-refreshing every 5 seconds
+</div>
+
+
+<script>
+
+async function loadData(){
+
+ let logs = await fetch("http://127.0.0.1:8001/collect").then(r=>r.json()).catch(()=>null);
+ let analysis = await fetch("http://127.0.0.1:8003/analyze").then(r=>r.json()).catch(()=>null);
+ let alert = await fetch("http://127.0.0.1:8004/alert").then(r=>r.json()).catch(()=>null);
+
+ // ---- Logs Table ----
+ let tbl = `<tr><th>Time</th><th>User</th><th>IP</th><th>Fails</th></tr>`;
+ if(logs?.records){
+   logs.records.forEach(r=>{
+     tbl+=`<tr>
+     <td>${r.timestamp}</td>
+     <td>${r.username}</td>
+     <td>${r.ip}</td>
+     <td>${r.failed_logins}</td>
+     </tr>`;
+   });
+ }
+ document.getElementById("logsTable").innerHTML = tbl;
+
+ // ---- Risk Badge ----
+ let badge=document.getElementById("riskBadge");
+ if(analysis?.risk==="HIGH"){
+   badge.className="badge high";
+   badge.innerText="HIGH";
+ }else{
+   badge.className="badge low";
+   badge.innerText="LOW";
+ }
+ document.getElementById("analysisText").innerText =
+   `Reason: ${analysis?.reason || "None"}, Score: ${analysis?.score}`;
+
+ // ---- Alerts ----
+ document.getElementById("alertText").innerText =
+   JSON.stringify(alert);
+
+}
+
+setInterval(loadData,5000);
+loadData();
+
+</script>
+
+</body>
+</html>

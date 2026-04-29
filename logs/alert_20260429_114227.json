@@ -1,0 +1,7 @@
+{
+  "timestamp": "2026-04-29T06:12:27.912572",
+  "risk": "HIGH",
+  "reason": "2 records matched failed_login threshold",
+  "score": 3.6,
+  "suspicious_count": 2
+}
